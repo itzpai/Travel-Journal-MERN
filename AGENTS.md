@@ -4,6 +4,7 @@
 - Deps: `bun install` in `server/` and `client/` first (there is no root package.json)
 - Typecheck: `bun run --cwd=server type-check` (server only; client has no typecheck script — `bun run --cwd=client build` covers it). Run BEFORE tests.
 - Targeted test: `bun test <path>` (never run full suite during inner loop)
+- Do not commit yourself (never)
 
 ## Workflow Routing
 - For new features or multi-file changes, load `.agents/skills/project-delivery/SKILL.md` before editing files.

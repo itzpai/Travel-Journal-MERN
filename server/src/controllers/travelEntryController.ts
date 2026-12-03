@@ -46,8 +46,13 @@ export const createEntry = async (
   res: Response,
 ): Promise<void> => {
   try {
+    const { name, location, country, about, imageUrl } = req.body;
     const entry = await TravelEntry.create({
-      ...req.body,
+      name,
+      location,
+      country,
+      about,
+      imageUrl,
       user: req.user?._id,
     });
 

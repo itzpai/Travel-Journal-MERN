@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import connectDB from "./config/database";
 import authRoutes from "./routes/authRoutes";
 import travelEntryRoutes from "./routes/travelEntryRoutes";
+import uploadRoutes from "./routes/uploadRoutes";
 
 dotenv.config();
 
@@ -33,6 +34,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/api/entries", travelEntryRoutes);
+app.use("/api/uploads", uploadRoutes);
 app.use("/api/auth", authRoutes);
 
 // 404 handler

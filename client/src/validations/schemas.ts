@@ -26,7 +26,7 @@ export const entrySchema = z.object({
   location: z.string().min(1, "Google Maps URL is required").url("Invalid URL format"),
   country: z.string().min(1, "Country is required").max(50, "Country is too long"),
   about: z.string().min(1, "About is required").max(2000, "About is too long"),
-  imageUrl: z.string().min(1, "Image URL is required").url("Invalid image URL"),
+  imageUrl: z.string().min(1, "Upload a photo to continue").url("Invalid image URL"),
 });
 
 export type EntryFormDataZod = z.infer<typeof entrySchema>;

@@ -53,7 +53,7 @@ const TravelEntrySchema: Schema = new Schema(
       trim: true,
       validate: {
         validator: function (v: string) {
-          return /^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|jfif)$/i.test(v);
+          return /^https?:\/\/.+/.test(v);
         },
         message: "Please provide a valid image URL",
       },

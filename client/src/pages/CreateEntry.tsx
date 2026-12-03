@@ -1,17 +1,25 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createEntry } from "../utils/api";
+import { createEntry, uploadImage } from "../utils/api";
 import { entrySchema, EntryFormDataZod } from "../validations/schemas";
+
+const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 export default function CreateEntry() {
   const navigate = useNavigate();
   const [apiError, setApiError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<EntryFormDataZod>({
     resolver: zodResolver(entrySchema),
@@ -23,6 +31,46 @@ export default function CreateEntry() {
       imageUrl: "",
     },
   });
+
+  const handleFile = async (file: File | undefined | null) => {
+    if (!file) return;
+
+    setApiError(null);
+
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      setApiError(
+        "Invalid file type. Only JPEG, PNG, and WebP images are allowed."
+      );
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      setApiError("File too large. Maximum size is 10 MB.");
+      return;
+    }
+
+    if (previewUrl && previewUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(previewUrl);
+    }
+    setPreviewUrl(URL.createObjectURL(file));
+    setUploading(true);
+    setProgress(0);
+
+    try {
+      const url = await uploadImage(file, setProgress);
+      setValue("imageUrl", url, { shouldValidate: true });
+      setPreviewUrl(url);
+    } catch (err: any) {
+      setApiError(
+        err.response?.data?.message ||
+          err.message ||
+          "Image upload failed. Please try again."
+      );
+      setPreviewUrl(null);
+    } finally {
+      setUploading(false);
+      setProgress(0);
+    }
+  };
 
   const onSubmit = async (data: EntryFormDataZod) => {
     setApiError(null);
@@ -149,17 +197,69 @@ export default function CreateEntry() {
             htmlFor="imageUrl"
             className="block text-sm font-medium text-gray-700 mb-2"
           >
-            Image URL *
+            Cover Photo *
           </label>
           <input
-            type="url"
-            id="imageUrl"
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
-              errors.imageUrl ? "border-red-500" : "border-gray-300"
-            }`}
-            placeholder="https://example.com/image.jpg"
+            type="hidden"
             {...register("imageUrl")}
           />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              handleFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+
+          {uploading ? (
+            <div className="border-2 border-gray-200 rounded-lg p-6">
+              <p className="text-sm text-gray-600 mb-2">
+                Uploading… {progress}%
+              </p>
+              <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-red-500 transition-all duration-150"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          ) : previewUrl ? (
+            <div className="space-y-2">
+              <img
+                src={previewUrl}
+                alt="Cover preview"
+                className="w-full h-56 object-cover rounded-lg border border-gray-200"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="text-sm font-medium text-red-500 hover:text-red-600 transition-colors"
+              >
+                Replace image
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                handleFile(e.dataTransfer.files?.[0]);
+              }}
+              className="w-full border-2 border-dashed border-gray-300 rounded-lg p-10 text-center cursor-pointer hover:border-red-400 hover:bg-red-50 transition-colors"
+            >
+              <p className="text-gray-600 font-medium">
+                Click to upload or drag & drop
+              </p>
+              <p className="text-xs text-gray-400 mt-1">
+                JPEG, PNG, or WebP · up to 10 MB
+              </p>
+            </button>
+          )}
           {errors.imageUrl && (
             <p className="mt-1 text-xs text-red-600">
               {errors.imageUrl.message as string}
@@ -182,7 +282,7 @@ export default function CreateEntry() {
           </Link>
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || uploading}
             className="flex-1 px-6 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? "Creating..." : "Create Entry"}
