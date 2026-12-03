@@ -1,12 +1,21 @@
-import axios from "axios";
+import api from "../lib/axios";
 import { TravelEntry, TravelEntryFormData, ApiResponse } from "../types";
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api",
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+export const uploadImage = async (
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<string> => {
+  const form = new FormData();
+  form.append("image", file);
+  const response = await api.post<ApiResponse<{ url: string }>>("/uploads", form, {
+    onUploadProgress: (e) =>
+      onProgress?.(Math.round((e.loaded / (e.total ?? 1)) * 100)),
+  });
+  if (!response.data.data) {
+    throw new Error(response.data.message || "Failed to upload image");
+  }
+  return response.data.data.url;
+};
 
 export const getAllEntries = async (): Promise<TravelEntry[]> => {
   const response = await api.get<ApiResponse<TravelEntry[]>>("/entries");
