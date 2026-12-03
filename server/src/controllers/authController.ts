@@ -6,6 +6,11 @@ import { generateAccessToken, generateRefreshToken } from "../utils/jwt";
 import HttpStatusCodes from "../helpers/status_code_helper";
 import crypto from "crypto";
 import { sendOTPEmail } from "../utils/email";
+import {
+  REFRESH_COOKIE_NAME,
+  refreshCookieOptions,
+  clearRefreshCookieOptions,
+} from "../utils/cookies";
 
 export const register = async (req: Request, res: Response) => {
   const { username, email, password } = req.body;
@@ -92,13 +97,11 @@ export const login = async (req: Request, res: Response) => {
     const accessToken = generateAccessToken(user._id.toString());
     const refreshToken = generateRefreshToken(user._id.toString());
 
-    //set new cookie only in production mode
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    //persist refresh token so /auth/refresh-token can validate it
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    res.cookie(REFRESH_COOKIE_NAME, refreshToken, refreshCookieOptions);
 
     //success
     res.status(200).json(
@@ -153,13 +156,7 @@ export const refreshToken = async (req: Request, res: Response) => {
     user.refreshToken = newRefreshToken;
     await user.save();
 
-    //set new cookie only in production mode
-    res.cookie("refreshToken", newRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie(REFRESH_COOKIE_NAME, newRefreshToken, refreshCookieOptions);
 
     //success
     res.status(200).json(
@@ -174,7 +171,7 @@ export const refreshToken = async (req: Request, res: Response) => {
     );
   } catch (error: any) {
     if (error instanceof jwt.TokenExpiredError) {
-      res.clearCookie("refreshToken");
+      res.clearCookie(REFRESH_COOKIE_NAME, clearRefreshCookieOptions);
       return res
         .status(401)
         .json(HttpStatusCodes.UNAUTHENTICATED("Refresh token expired"));
@@ -205,8 +202,8 @@ export const logout = async (req: Request, res: Response) => {
     //remove refresh token
     await User.findByIdAndUpdate(decoded.userId, { refreshToken: null });
 
-    //clear cookie only in production mode
-    res.clearCookie("refreshToken");
+    //clear cookie
+    res.clearCookie(REFRESH_COOKIE_NAME, clearRefreshCookieOptions);
 
     //success
     res
@@ -214,7 +211,7 @@ export const logout = async (req: Request, res: Response) => {
       .json(HttpStatusCodes.OK(undefined, "Logged out successfully"));
   } catch (error) {
     console.error("Logout error:", error);
-    res.clearCookie("refreshToken");
+    res.clearCookie(REFRESH_COOKIE_NAME, clearRefreshCookieOptions);
     res
       .status(500)
       .json(HttpStatusCodes.UNKNOWN("Server error while logging out"));

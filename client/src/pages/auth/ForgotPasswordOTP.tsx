@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { otpSchema, OTPFormData } from "../../validations/schemas";
@@ -7,9 +7,7 @@ import { useState, useEffect } from "react";
 
 export default function ForgotPasswordOTP() {
   const navigate = useNavigate();
-  const location = useLocation();
   const email = localStorage.getItem("recoveryEmail");
-  const resetTokenFromState = location.state?.resetToken; // In case we navigate here with a token
 
   const [error, setError] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(60);
