@@ -1,6 +1,31 @@
 import { Request, Response } from "express";
+import sanitizeHtml from "sanitize-html";
 import TravelEntry from "../models/TravelEntry";
 import HttpStatusCodes from "../helpers/status_code_helper";
+
+const sanitizeAbout = (about: unknown): string =>
+  typeof about === "string"
+    ? sanitizeHtml(about, {
+        allowedTags: [
+          "h1",
+          "h2",
+          "h3",
+          "p",
+          "strong",
+          "em",
+          "blockquote",
+          "ul",
+          "ol",
+          "li",
+          "img",
+          "a",
+        ],
+        allowedAttributes: {
+          img: ["src", "alt"],
+          a: ["href"],
+        },
+      })
+    : "";
 
 export const getAllEntries = async (
   req: Request,
@@ -46,10 +71,10 @@ export const createEntry = async (
   res: Response,
 ): Promise<void> => {
   try {
-    const { name, location, country, about, imageUrl } = req.body;
+    const { name, country, imageUrl } = req.body;
+    const about = sanitizeAbout(req.body.about);
     const entry = await TravelEntry.create({
       name,
-      location,
       country,
       about,
       imageUrl,
@@ -69,12 +94,17 @@ export const updateEntry = async (
   res: Response,
 ): Promise<void> => {
   try {
+    const update = { ...req.body };
+    if (typeof update.about === "string") {
+      update.about = sanitizeAbout(update.about);
+    }
+
     const entry = await TravelEntry.findOneAndUpdate(
       {
         _id: req.params.id,
         user: req.user?._id,
       },
-      req.body,
+      update,
       { new: true, runValidators: true },
     );
 
@@ -100,13 +130,19 @@ export const deleteEntry = async (
   res: Response,
 ): Promise<void> => {
   try {
-    console.log("User:", req.user?._id ?? "unknown");
-    console.log("Entry ID:", req.params.id);
-    const entry = await TravelEntry.findById(req.params.id);
-    console.log("Entry owner:", entry?.user);
+    const result = await TravelEntry.deleteOne({
+      _id: req.params.id,
+      user: req.user?._id,
+    });
 
-    if (!entry) {
-      res.status(404).json(HttpStatusCodes.NOT_FOUND("Travel entry not found"));
+    if (result.deletedCount === 0) {
+      res
+        .status(404)
+        .json(
+          HttpStatusCodes.NOT_FOUND(
+            "Travel entry not found or not authorized to delete",
+          ),
+        );
       return;
     }
 

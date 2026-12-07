@@ -14,6 +14,6 @@ router.get("/", getAllEntries);
 router.get("/:id", getEntryById);
 router.post("/", verifyJWT, createEntry);
 router.put("/:id", verifyJWT, updateEntry);
-router.delete("/:id", deleteEntry);
+router.delete("/:id", verifyJWT, deleteEntry);
 
 export default router;
