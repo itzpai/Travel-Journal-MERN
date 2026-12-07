@@ -140,7 +140,7 @@ The frontend will be running on `http://localhost:3000`
 
 ## 🔮 Future Enhancements
 
-- [ ] Image upload with Cloudinary
+- [ ] Image upload with Cloudinary *(implemented in code but paused — requires valid Cloudinary credentials in `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`; see `server/.env.example`)*
 - [ ] Interactive maps with Leaflet or Google Maps
 - [ ] JWT Authentication
 - [ ] User profiles
