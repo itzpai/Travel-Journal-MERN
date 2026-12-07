@@ -49,7 +49,7 @@ export const register = async (req: Request, res: Response) => {
       HttpStatusCodes.OK(
         {
           user: {
-            id: newUser._id,
+            _id: newUser._id,
             username: newUser.username,
             email: newUser.email,
           },
@@ -109,7 +109,7 @@ export const login = async (req: Request, res: Response) => {
         {
           token: accessToken,
           user: {
-            id: user._id,
+            _id: user._id,
             username: user.username,
             email: user.email,
           },
@@ -163,7 +163,7 @@ export const refreshToken = async (req: Request, res: Response) => {
       HttpStatusCodes.OK({
         token: newAccessToken,
         user: {
-          id: user._id,
+          _id: user._id,
           username: user.username,
           email: user.email,
         },
