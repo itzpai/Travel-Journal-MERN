@@ -49,7 +49,10 @@ api.interceptors.response.use(
 
       try {
         const response = await api.post("/auth/refresh-token");
-        const newToken = response.data.token;
+        const newToken = response.data?.data?.token;
+        if (!newToken) {
+          throw new Error("No token returned from refresh");
+        }
         api.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
         processQueue(null, newToken);
         return api(originalRequest);

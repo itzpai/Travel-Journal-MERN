@@ -31,7 +31,7 @@ export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
     next();
   } catch (error) {
     return res
-      .status(403)
-      .json(HttpStatusCodes.PERMISSION_DENIED("Invalid token"));
+      .status(401)
+      .json(HttpStatusCodes.UNAUTHENTICATED("Invalid token"));
   }
 };
