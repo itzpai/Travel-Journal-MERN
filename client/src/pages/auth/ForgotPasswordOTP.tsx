@@ -71,37 +71,37 @@ export default function ForgotPasswordOTP() {
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-        <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+      <div className="w-full max-w-md rounded-xl border border-hairline bg-surface p-8">
+        <h2 className="text-2xl font-semibold text-ink mb-2">
           Verify OTP
         </h2>
-        <p className="text-sm text-gray-500 mb-6">
+        <p className="text-sm text-ink-muted mb-6">
           We've sent a 6-digit code to{" "}
-          <span className="font-medium text-gray-900">{email}</span>.
+          <span className="font-medium text-ink">{email}</span>.
         </p>
 
         {error && (
-          <div className="mb-4 text-sm text-red-600 bg-red-50 px-3 py-2 rounded">
+          <div className="mb-4 text-sm text-danger bg-danger/5 border border-danger/25 px-3 py-2 rounded-md">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-ink mb-1">
               Enter OTP
             </label>
             <input
               type="text"
               maxLength={6}
-              className={`w-full rounded-md border px-3 py-2 text-sm text-center tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-gray-900 ${
-                errors.otp ? "border-red-500" : "border-gray-300"
+              className={`w-full rounded-md border bg-surface px-3 py-2 text-sm text-center tracking-widest font-bold text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent ${
+                errors.otp ? "border-danger" : "border-hairline"
               }`}
               placeholder="000000"
               {...register("otp")}
             />
             {errors.otp && (
-              <p className="mt-1 text-xs text-red-600 text-center">
+              <p className="mt-1 text-xs text-danger text-center">
                 {errors.otp.message}
               </p>
             )}
@@ -110,24 +110,24 @@ export default function ForgotPasswordOTP() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-gray-900 text-white py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition disabled:opacity-50"
+            className="w-full bg-ink text-paper py-2 rounded-md text-sm font-medium hover:bg-ink/90 transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {isSubmitting ? "Verifying..." : "Verify OTP"}
           </button>
         </form>
 
         <div className="mt-6 text-center">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-muted">
             Didn't receive the code?{" "}
             {canResend ? (
               <button
                 onClick={handleResend}
-                className="text-gray-900 font-medium hover:underline"
+                className="text-accent font-medium hover:text-accent-ink hover:underline"
               >
                 Resend OTP
               </button>
             ) : (
-              <span className="text-gray-400">Resend in {resendCooldown}s</span>
+              <span className="text-ink-faint">Resend in {resendCooldown}s</span>
             )}
           </p>
         </div>

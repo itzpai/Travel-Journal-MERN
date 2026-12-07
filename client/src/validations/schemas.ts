@@ -22,11 +22,10 @@ export const registerSchema = z.object({
 export type RegisterFormData = z.infer<typeof registerSchema>;
 
 export const entrySchema = z.object({
-  name: z.string().min(1, "Name is required").max(100, "Name is too long"),
-  location: z.string().min(1, "Google Maps URL is required").url("Invalid URL format"),
+  name: z.string().min(1, "Name is required").max(80, "Name is too long"),
   country: z.string().min(1, "Country is required").max(50, "Country is too long"),
-  about: z.string().min(1, "About is required").max(2000, "About is too long"),
-  imageUrl: z.string().min(1, "Upload a photo to continue").url("Invalid image URL"),
+  about: z.string().min(1, "Story is required").max(20000, "Story is too long"),
+  imageUrl: z.string().min(1, "Upload a cover photo to continue").url("Invalid image URL"),
 });
 
 export type EntryFormDataZod = z.infer<typeof entrySchema>;

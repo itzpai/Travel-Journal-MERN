@@ -32,30 +32,30 @@ export default function Login() {
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-        <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+      <div className="w-full max-w-md rounded-xl border border-hairline bg-surface p-8">
+        <h2 className="text-2xl font-semibold text-ink mb-2">
           Welcome back
         </h2>
-        <p className="text-sm text-gray-500 mb-6">
+        <p className="text-sm text-ink-muted mb-6">
           Sign in to manage your travel entries
         </p>
 
         {errors.email && (
-          <div className="mb-4 text-sm text-red-600 bg-red-50 px-3 py-2 rounded">
+          <div className="mb-4 text-sm text-danger bg-danger/5 border border-danger/25 px-3 py-2 rounded-md">
             {errors.email.message as string}
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-ink mb-1">
               Email
             </label>
             <input
               type="email"
               autoComplete="email"
-              className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 ${
-                errors.email ? "border-red-500" : "border-gray-300"
+              className={`w-full rounded-md border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent ${
+                errors.email ? "border-danger" : "border-hairline"
               }`}
               placeholder="you@example.com"
               {...register("email")}
@@ -63,14 +63,14 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-ink mb-1">
               Password
             </label>
             <input
               type="password"
               autoComplete="current-password"
-              className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 ${
-                errors.password ? "border-red-500" : "border-gray-300"
+              className={`w-full rounded-md border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent ${
+                errors.password ? "border-danger" : "border-hairline"
               }`}
               placeholder="********"
               {...register("password")}
@@ -78,13 +78,13 @@ export default function Login() {
             <div className="flex justify-end mt-1">
               <Link
                 to="/forgot-password"
-                className="text-xs text-gray-600 hover:text-gray-900 hover:underline"
+                className="text-xs text-ink-muted hover:text-accent hover:underline"
               >
                 Forgot password?
               </Link>
             </div>
             {errors.password && (
-              <p className="mt-1 text-xs text-red-600">
+              <p className="mt-1 text-xs text-danger">
                 {errors.password.message as string}
               </p>
             )}
@@ -93,15 +93,15 @@ export default function Login() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-gray-900 text-white py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition disabled:opacity-50"
+            className="w-full bg-ink text-paper py-2 rounded-md text-sm font-medium hover:bg-ink/90 transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {isSubmitting ? "Signing In..." : "Sign In"}
           </button>
         </form>
 
-        <p className="text-sm text-gray-500 mt-6 text-center">
+        <p className="text-sm text-ink-muted mt-6 text-center">
           Don’t have an account?{" "}
-          <Link to="/register" className="text-gray-900 hover:underline">
+          <Link to="/register" className="text-accent hover:text-accent-ink hover:underline">
             Register
           </Link>
         </p>

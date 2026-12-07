@@ -3,10 +3,7 @@ import { v2 as cloudinary } from "cloudinary";
 const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
   process.env;
 
-// Fail fast with a clear message instead of crashing per-request later:
-// with missing config, cloudinary's upload_stream throws synchronously,
-// which escapes async Express handlers as an unhandled rejection and
-// kills the Node process (Render then serves 502s until restart).
+// Fail fast with a clear message 
 if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
   const missing = [
     !CLOUDINARY_CLOUD_NAME && "CLOUDINARY_CLOUD_NAME",

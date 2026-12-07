@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { PenLine } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const handleLogoutClick = () => setShowLogoutModal(true);
   const cancelLogout = () => setShowLogoutModal(false);
@@ -30,52 +33,50 @@ export default function Navbar() {
   }, [showLogoutModal]);
 
   return (
-    <header className="bg-white shadow-sm relative z-40">
-      <nav className="flex items-center justify-between py-4 px-4 max-w-7xl mx-auto">
-        <div className="flex items-center">
-          <span className="text-xl">🌍</span>
-          <Link
-            to="/"
-            className="ml-1 text-black text-2xl font-semibold italic no-underline"
-          >
-            Travel Journal.
-          </Link>
-        </div>
+    <>
+      <header className="sticky top-0 z-40 border-b border-hairline bg-paper/90 backdrop-blur">
+      <nav className="mx-auto flex items-center justify-between px-4 py-3 max-w-[1100px]">
+        <Link
+          to="/"
+          className="whitespace-nowrap font-sans text-base font-semibold tracking-tight text-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-lg"
+        >
+          Travel Journal.
+        </Link>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
           {user && (
             <Link
               to="/create"
-              className="flex items-center gap-1 px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors text-sm font-medium"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-hairline/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <span>+</span>
-              <span>Create Entry</span>
+              <PenLine size={15} aria-hidden />
+              Write
             </Link>
           )}
 
           {user ? (
-            <div className="flex items-center gap-4">
-              <span className="text-sm font-medium text-gray-700">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="hidden text-sm text-ink-muted sm:inline">
                 {user.username}
               </span>
               <button
                 onClick={handleLogoutClick}
-                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-500 transition-colors text-sm font-medium shadow-sm active:scale-95"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                Logout
+                Log out
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-3">
               <Link
                 to="/login"
-                className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors text-sm font-medium"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-hairline/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Login
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors text-sm font-medium"
+                className="whitespace-nowrap rounded-md bg-ink px-3.5 py-2 text-sm font-medium text-paper transition-colors hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Register
               </Link>
@@ -83,45 +84,54 @@ export default function Navbar() {
           )}
         </div>
       </nav>
+      </header>
 
       {/* Logout Confirmation Modal */}
-      {showLogoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity"
-            onClick={cancelLogout}
-          />
+      <AnimatePresence>
+        {showLogoutModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              className="absolute inset-0 bg-ink/40"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.15 }}
+              onClick={cancelLogout}
+            />
 
-          {/* Modal Content */}
-          <div className="relative bg-white rounded-2xl shadow-2xl p-8 w-full max-w-sm transform transition-all scale-100 opacity-100 border border-gray-100">
-            <div className="flex flex-col items-center text-center mb-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">
-                Leaving so soon?
-              </h3>
-              <p className="text-gray-500 text-sm">
-                Are you sure you want to log out? You'll need to sign back in to
-                add new memories.
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Confirm log out"
+              className="relative w-full max-w-sm rounded-xl border border-hairline bg-surface p-6 shadow-xl shadow-ink/10"
+              initial={{ opacity: 0, scale: 0.97, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: reduceMotion ? 0 : 0.15 }}
+            >
+              <h3 className="text-lg font-semibold text-ink">Log out?</h3>
+              <p className="mt-1 text-sm text-ink-muted">
+                You'll need to sign back in to write new stories.
               </p>
-            </div>
 
-            <div className="flex gap-3">
-              <button
-                onClick={confirmLogout}
-                className="w-full py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-all shadow-lg shadow-red-200 active:scale-[0.98]"
-              >
-                Yes, Sign Out
-              </button>
-              <button
-                onClick={cancelLogout}
-                className="w-full py-3 bg-gray-50 text-gray-700 rounded-xl font-semibold hover:bg-gray-100 transition-all active:scale-[0.98]"
-              >
-                Stay Logged In
-              </button>
-            </div>
+              <div className="mt-5 flex gap-3">
+                <button
+                  onClick={confirmLogout}
+                  className="flex-1 rounded-md bg-danger py-2.5 text-sm font-medium text-white transition-colors hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Log out
+                </button>
+                <button
+                  onClick={cancelLogout}
+                  className="flex-1 rounded-md border border-hairline py-2.5 text-sm font-medium text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Stay logged in
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
-    </header>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

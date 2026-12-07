@@ -2,7 +2,6 @@ export type TravelEntry = {
   _id: string;
   user: { _id: string; username: string };
   name: string;
-  location: string;
   country: string;
   about: string;
   imageUrl: string;
@@ -10,15 +9,8 @@ export type TravelEntry = {
   updatedAt?: string;
 };
 
-export type EntryProps = {
-  item: TravelEntry;
-  canEdit: boolean;
-  onDelete: (id: string) => void;
-};
-
 export type TravelEntryFormData = {
   name: string;
-  location: string;
   country: string;
   about: string;
   imageUrl: string;
