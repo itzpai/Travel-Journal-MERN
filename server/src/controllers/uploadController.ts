@@ -53,29 +53,39 @@ export const uploadImage = async (
 
   const folder = `travel-journal/${req.user?._id}`;
 
-  const stream = cloudinary.uploader.upload_stream(
-    {
-      folder,
-      resource_type: "image",
-    },
-    (error, result) => {
-      if (error || !result) {
-        console.error("Cloudinary upload error:", error);
+  let stream: NodeJS.WritableStream;
+  try {
+    stream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        resource_type: "image",
+      },
+      (error, result) => {
+        if (error || !result) {
+          console.error("Cloudinary upload error:", error);
+          res
+            .status(500)
+            .json(HttpStatusCodes.UNKNOWN("Image upload failed"));
+          return;
+        }
         res
-          .status(500)
-          .json(HttpStatusCodes.UNKNOWN("Image upload failed"));
-        return;
-      }
-      res
-        .status(201)
-        .json(
-          HttpStatusCodes.OK(
-            { url: result.secure_url, publicId: result.public_id },
-            "Image uploaded successfully",
-          ),
-        );
-    },
-  );
+          .status(201)
+          .json(
+            HttpStatusCodes.OK(
+              { url: result.secure_url, publicId: result.public_id },
+              "Image uploaded successfully",
+            ),
+          );
+      },
+    );
 
-  stream.end(req.file.buffer);
+    // A sync SDK throw here (e.g. bad config) must become a handled 500,
+    // not an unhandled rejection that exits the process
+    stream.end(req.file.buffer);
+  } catch (error) {
+    console.error("Cloudinary upload setup error:", error);
+    res
+      .status(500)
+      .json(HttpStatusCodes.UNKNOWN("Image upload failed: bad upload configuration"));
+  }
 };
